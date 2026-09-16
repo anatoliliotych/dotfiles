@@ -22,6 +22,7 @@
     htop
     jq
     llm-agents.claude-code
+    llm-agents.codegraph
     llama-cpp
     ripgrep
     rtk
