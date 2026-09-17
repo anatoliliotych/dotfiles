@@ -310,11 +310,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1787571638,
-        "narHash": "sha256-JP/W3mZKNX3zY6PjbTCzldlBjnIWxKPA433qDqlDS08=",
+        "lastModified": 1789682760,
+        "narHash": "sha256-ging7LLprOxvkWEQQnxLgY4awVyCPSHODPRLuJrBcQs=",
         "owner": "anatoliliotych",
         "repo": "tmux-agent-notifier",
-        "rev": "46aa9f8f2a0784fac0eec9d6b97dcbeaca1c633d",
+        "rev": "2c5c2f177dc570730613f06396c400827364c6e5",
         "type": "github"
       },
       "original": {
