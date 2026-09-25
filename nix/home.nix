@@ -15,6 +15,7 @@
   home.packages = with pkgs; [
     _1password-cli
     autojump
+    bun
     devenv
     eza
     fzf
@@ -24,6 +25,7 @@
     llm-agents.claude-code
     llm-agents.codegraph
     llama-cpp
+    nodejs
     ripgrep
     rtk
     tmux
