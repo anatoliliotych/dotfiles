@@ -4,10 +4,17 @@ Nix-managed macOS setup: nix-darwin (system) + home-manager (user) + nixvim (nvi
 
 ## Bootstrap (new machine)
 
-1. Install Xcode Command Line Tools and the Determinate nix installer:
+1. Install Xcode Command Line Tools and the Determinate nix installer. The
+   `--extra-conf` line makes the local account a trusted Nix user; `devenv up`
+   needs it to evaluate its shell derivation, and without it fails with
+   "ignoring the client-specified setting 'system'":
    ```
-   curl https://install.determinate.systems/nix | sh -s -- install
+   curl https://install.determinate.systems/nix | sh -s -- install \
+     --extra-conf "extra-trusted-users = $(id -un)"
    ```
+   On a machine where Nix is already installed, append that same line to
+   `/etc/nix/nix.custom.conf` and restart the daemon with
+   `sudo launchctl kickstart -k system/org.nixos.nix-daemon`.
 2. Enroll Touch ID, install 1Password and sign in with CLI integration enabled.
 3. Clone this repo anywhere, then set the `user` variable in `flake.nix` to the local account name.
 4. Register the flake for default discovery, so bare `sudo darwin-rebuild
