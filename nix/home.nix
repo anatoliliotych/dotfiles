@@ -31,6 +31,8 @@
     tmux
     tree-sitter
     tuicr
+    # claude-mem launches its Chroma vector store via `uvx chroma-mcp`
+    uv
     wezterm
   ];
 
