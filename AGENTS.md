@@ -1,5 +1,5 @@
 Never use the em dash "—". Use plain dash "-" instead
-When writing commit messages, NEVER auto-add your agent name as co-author
+When writing commit or pull request messages, NEVER auto-add your agent name as co-author
 Never manually modify CHANGELOG.md files or any files that are marked as auto-generated
 When making technical decisions, do not give much weight to development cost. Instead, prefer quality, simplicity, robustness, scalability, and long term maintainability.
 For one-off or infrequent operational work, start with the simplest direct end-to-end path. Do not build wrappers, control planes, policy layers, custom verifiers, or automation unless the direct path exposes a concrete blocker or repeated need that justifies the added machinery.
@@ -9,16 +9,23 @@ Apply that same high standard to engineering excellence: lint, test failures, an
 Before using "dynamic workflows", "ultra code" or any harness feature that immediately spawns a large swarm of subagents, always explain the tradeoffs and ask the user for explicit approval.
 Use worktree when explicitly asked only
 Verify CI runs on github only when asked
+After mechanical git operations (clean rebase, push), do not run test suites, bin/ci or dev services to verify unless asked. Say that checks were not run.
+In design or grilling sessions, ask one question per message in plain chat text, not the AskUserQuestion tool. Give the options and a recommendation, start with the question others depend on, and let the user steer.
+Renaming a branch on GitHub closes every PR that uses it as head, and those PRs cannot be reopened. Before renaming a branch with open PRs, say so and ask whether to open replacement PRs (same title, body, base, draft state, plus "Replaces #N") or keep the old name.
+Force-pushes are blocked in auto mode. Prepare the rewritten branch locally and give the user an exact `! git push --force-with-lease=<branch>:<expected-sha> origin <branch>` command instead of retrying or working around it.
+Shell gotchas: the Bash tool runs zsh behind an rtk hook that compacts git diff/ls/find/grep output. Use `command git`, `command find` or `/bin/ls` when exact output matters (e.g. `git diff > file` can come out empty). zsh does not word-split unquoted `$var`; use arrays for path lists.
 
 @RTK.md
 
 <!-- CODEGRAPH_START -->
 ## CodeGraph
 
-In repositories indexed by CodeGraph (a `.codegraph/` directory exists at the repo root), reach for it BEFORE grep/find or reading files when you need to understand or locate code:
+Whenever you need to understand or locate code in a repository indexed by CodeGraph (a `.codegraph/` directory exists at that repository's root), reach for it BEFORE grep/find or reading files. This depends on the repository that holds the code, not on your working directory: if you started in another folder (e.g. a plans or docs folder) and are reading a sibling repository that has `.codegraph/`, use CodeGraph for it.
 
-- **MCP tool** (when available): `codegraph_explore` answers most code questions in one call - the relevant symbols' verbatim source plus the call paths between them, including dynamic-dispatch hops grep can't follow. Name a file or symbol in the query to read its current line-numbered source. If it's listed but deferred, load it by name via tool search.
-- **Shell** (always works): `codegraph explore "<symbol names or question>"` prints the same output.
+- **MCP tool** (when available): `codegraph_explore` answers most code questions in one call - the relevant symbols' verbatim source plus the call paths between them, including dynamic-dispatch hops grep can't follow. Name a file or symbol in the query to read its current line-numbered source. Pass `projectPath` set to the indexed repository when it isn't your working directory. If it's listed but deferred, load it by name via tool search.
+- **Shell** (always works): `cd <indexed repo> && codegraph explore "<symbol names or question>"` prints the same output.
 
-If there is no `.codegraph/` directory, skip CodeGraph entirely - indexing is the user's decision.
+When you dispatch subagents that will read code in an indexed repository, tell them which repositories are indexed and to use CodeGraph there.
+
+If the repository holding the code has no `.codegraph/` directory, skip CodeGraph for it - indexing is the user's decision.
 <!-- CODEGRAPH_END -->
