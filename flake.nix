@@ -75,6 +75,7 @@
                   nixvim.homeModules.nixvim
                   tmux-agent-notifier.homeManagerModules.default
                   ./nix/aerospace.nix
+                  ./nix/cc-switch.nix
                   ./nix/git.nix
                   ./nix/home.nix
                   ./nix/mole.nix
