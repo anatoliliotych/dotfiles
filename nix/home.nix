@@ -112,9 +112,8 @@
   # to the same AGENTS.md so both stay in sync.
   home.file.".claude/CLAUDE.md".source = "${dotfiles}/AGENTS.md";
 
-  # Claude Code status line (session token count + git branch). Only the
-  # script lives here - ~/.claude/settings.json points at it but stays
-  # unmanaged, because Claude Code writes to that file itself (permissions,
-  # plugins, autoMode) and a read-only store symlink would break those writes.
+  # Claude Code status line (session token count + git branch), referenced
+  # by the managed settings in darwin.nix. ~/.claude/settings.json stays
+  # unmanaged: Claude Code and CC Switch write to it.
   home.file.".claude/statusline-command.sh".source = "${dotfiles}/claude/statusline.sh";
 }
