@@ -81,6 +81,7 @@
                   ./nix/mole.nix
                   ./nix/nvim.nix
                   ./nix/opensuperwhisper.nix
+                  ./nix/orca-dev.nix
                   ./nix/orca.nix
                   ./nix/services.nix
                   ./nix/tmux.nix
