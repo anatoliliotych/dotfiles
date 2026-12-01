@@ -71,7 +71,14 @@
           set -g @resurrect-restore 'z'
         '';
       }
-      pkgs.tmuxPlugins.continuum
+      {
+        plugin = pkgs.tmuxPlugins.continuum;
+        extraConfig = ''
+          # Auto-restore saved sessions when the server starts. Must be set
+          # before continuum.tmux runs - it reads the option only at load.
+          set -g @continuum-restore 'on'
+        '';
+      }
       {
         plugin = pkgs.tmuxPlugins.tmux-thumbs;
         extraConfig = ''
@@ -100,9 +107,6 @@
       }
     ];
     extraConfig = ''
-      # Auto-restore saved sessions when tmux starts (continuum + resurrect)
-      set -g @continuum-restore 'on'
-
       # Enable 256 colors
       set -as terminal-features ",xterm-256color:RGB"
 
@@ -128,6 +132,9 @@
       set -g status-left "#{E:@catppuccin_status_session}"
       set -g status-right-length 40
       set -g status-right "#{E:@catppuccin_status_host}"
+      # Continuum autosaves via a #() hook it appends to status-right at
+      # load; the set above replaces it, so re-append it (renders nothing).
+      set -ag status-right "#(${pkgs.tmuxPlugins.continuum}/share/tmux-plugins/continuum/scripts/continuum_save.sh)"
       # Enable xterm keys
       setw -g xterm-keys on
 
