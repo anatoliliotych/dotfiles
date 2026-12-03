@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Claude command for Orca (Settings > Agents > Claude > Command).
+#
+# In checkouts of the repos listed in the config file below, Claude starts with
+# user settings only: the repo's committed .claude/settings.json (permissions,
+# default mode, hooks, enabled plugins), .claude/settings.local.json and .mcp.json
+# are not loaded. Everywhere else it runs claude unchanged.
+#
+# Use it for repos that commit a Claude setup meant for their own team that bot
+# sessions must not run with.
+#
+# Config: one absolute git common dir per line (the main checkout's .git, e.g.
+# /Users/me/Projects/foo/.git), which covers the main checkout and every worktree
+# of it. Blank lines and lines starting with # are ignored. The list is kept
+# outside the dotfiles on purpose, since it names private projects.
+# Installed by nix/orca-dev.nix as ~/.local/bin/orca-claude.
+set -euo pipefail
+
+REAL_CLAUDE="${ORCA_REAL_CLAUDE:-$HOME/.nix-profile/bin/claude}"
+CONFIG="${ORCA_CLAUDE_USER_ONLY_REPOS:-$HOME/.config/orca-claude/user-only-repos}"
+
+# Orca may start this with a minimal PATH; fall back to the system git so a
+# missing git never silently skips the check.
+GIT="$(command -v git || echo /usr/bin/git)"
+common_dir="$("$GIT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
+
+user_only=false
+if [[ -n "$common_dir" && -r "$CONFIG" ]]; then
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%%#*}"
+    line="${line#"${line%%[![:space:]]*}"}"
+    line="${line%"${line##*[![:space:]]}"}"
+    if [[ -n "$line" && "$line" == "$common_dir" ]]; then
+      user_only=true
+      break
+    fi
+  done < "$CONFIG"
+fi
+
+if [[ "$user_only" != true ]]; then
+  exec "$REAL_CLAUDE" "$@"
+fi
+
+# Drop any --setting-sources the caller passed (Orca's chat passes
+# --setting-sources=user,project,local), then force user only.
+args=()
+skip_next=false
+for arg in "$@"; do
+  if [[ "$skip_next" == true ]]; then
+    skip_next=false
+    continue
+  fi
+  case "$arg" in
+    --setting-sources) skip_next=true ;;
+    --setting-sources=*) ;;
+    *) args+=("$arg") ;;
+  esac
+done
+
+exec "$REAL_CLAUDE" --setting-sources user ${args[@]+"${args[@]}"}

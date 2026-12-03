@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  dotfiles,
   ...
 }:
 
@@ -59,4 +60,12 @@ in
       mv "$dst.new" "$dst"
     fi
   '';
+
+  # Orca's Claude command (Settings > Agents > Claude > Command points here).
+  # In repos whose committed Claude setup bots must not run with, it starts
+  # Claude with user settings only; everywhere else it runs claude unchanged.
+  home.file.".local/bin/orca-claude" = {
+    source = "${dotfiles}/orca/bin/orca-claude";
+    executable = true;
+  };
 }
